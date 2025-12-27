@@ -4,6 +4,12 @@ using System.ComponentModel;
 using System.Data;
 using System.Drawing;
 using System.Linq;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Data;
+using System.Drawing;
+using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -12,9 +18,16 @@ namespace SorumlulukSınavı_Deneme2
 {
     public partial class OrtakSınavAnasayfa : Form
     {
-        public OrtakSınavAnasayfa()
+        private readonly SorumlulukSınavı_Deneme2.Core.Interfaces.IDatabaseService _databaseService;
+
+        public OrtakSınavAnasayfa() : this(SorumlulukSınavı_Deneme2.Core.ServiceContainer.Resolve<SorumlulukSınavı_Deneme2.Core.Interfaces.IDatabaseService>())
+        {
+        }
+
+        public OrtakSınavAnasayfa(SorumlulukSınavı_Deneme2.Core.Interfaces.IDatabaseService databaseService)
         {
             InitializeComponent();
+            _databaseService = databaseService;
         }
         public void Kontrol()
         {
@@ -73,8 +86,8 @@ namespace SorumlulukSınavı_Deneme2
             toolTip1.SetToolTip(this.label5, "Müdür değiştirmek için tıklayın");
             this.FormBorderStyle = FormBorderStyle.FixedSingle;
             Kontrol();
-            SQLKod sql = new SQLKod();
-            var results = from myRow in sql.TabloOlustur("select * from tbl_Mudur", sql.baglanti()).AsEnumerable()
+            
+            var results = from myRow in _databaseService.ExecuteQuery("select * from tbl_Mudur").AsEnumerable()
                           select myRow;
             foreach (var item in results)
             {
@@ -91,7 +104,6 @@ namespace SorumlulukSınavı_Deneme2
 
         private void label5_Click_1(object sender, EventArgs e)
         {
-            SQLKod sql = new SQLKod();
             frm_Mudur fr = new frm_Mudur();
             fr.ShowDialog(); // Bu yöntem için ShowDialog() mutlak gerekliliktir.
 
@@ -99,7 +111,7 @@ namespace SorumlulukSınavı_Deneme2
 
             if (kapama == "+")
             {
-                var results = from myRow in sql.TabloOlustur("select * from tbl_Mudur", sql.baglanti()).AsEnumerable()
+                var results = from myRow in _databaseService.ExecuteQuery("select * from tbl_Mudur").AsEnumerable()
                               select myRow;
                 foreach (var item in results)
                 {
